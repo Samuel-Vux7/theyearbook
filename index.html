@@ -42,6 +42,56 @@ textarea{min-height:65px;resize:vertical}input[type=file]{width:100%;font:11px A
 footer{text-align:center;padding:28px 10px 38px;color:#766f64;font:10px Arial,sans-serif;letter-spacing:1.5px}
 @media(max-width:850px){.editor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-grid{grid-template-columns:110px 1fr}.profile-grid>div:last-child{grid-column:2}}
 @media(max-width:560px){.editor-grid{grid-template-columns:1fr}.wide{grid-column:auto}.profile-grid{grid-template-columns:1fr}.profile-grid>div:last-child{grid-column:auto}}
+
+/* EDITOR SIDEBAR: permanently white with black text, independent of template colors */
+.controls{
+  background:#ffffff !important;
+  color:#111111 !important;
+  padding:12px !important;
+  border:1px solid #d8d8d8;
+}
+.controls .panel,
+.controls .entry{
+  background:#ffffff !important;
+  color:#111111 !important;
+  border-color:#111111 !important;
+  box-shadow:none !important;
+}
+.controls .panel h2,
+.controls .entry h3,
+.controls label,
+.controls .thai,
+.controls .note,
+.controls .header-color-control,
+.controls .locked-value,
+.controls .crop-controls label{
+  color:#111111 !important;
+}
+.controls .locked-value,
+.controls input[type="text"],
+.controls textarea,
+.controls .color-option{
+  background:#ffffff !important;
+  color:#111111 !important;
+  border-color:#bdbdbd !important;
+}
+.controls .thumb{
+  background:#f4f4f4 !important;
+  color:#555555 !important;
+  border-color:#bdbdbd !important;
+}
+.controls button{
+  background:#111111 !important;
+  color:#ffffff !important;
+  border-color:#111111 !important;
+}
+.controls button.secondary{
+  background:#ffffff !important;
+  color:#111111 !important;
+  border-color:#111111 !important;
+}
+.controls input[type="range"]{accent-color:#111111 !important}
+
 </style></head>
 <body>
 <header><div class="eyebrow">The Yearbook Atelier · Personal Archive</div><h1>A YEAR IN CHARACTERS</h1><p>2026 EDITION — บันทึกตัวละครและเรื่องราวที่อยู่กับคุณตลอดปี</p></header>
