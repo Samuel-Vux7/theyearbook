@@ -84,6 +84,7 @@ const entries=[
 const root=document.getElementById("editors");
 entries.forEach((e,i)=>{let n=i+1,el=document.createElement("article");el.className="entry"+(n===10?" wide":"");
 let h=`<h3>${String(n).padStart(2,"0")} · ${e[0]}</h3><p class="thai">${e[1]}</p>`;
+
 if(n<=8)h+=`<label>CHARACTER IMAGE</label><input type="file" accept="image/*" data-img="entry${n}"><div class="thumb entry-thumb" id="thumb-entry${n}">IMAGE PREVIEW</div>
 <div class="crop-controls" data-crop="entry${n}">
 <label>เลื่อนแนวนอน<input type="range" min="0" max="100" value="50" data-axis="x"></label>
@@ -106,7 +107,8 @@ function resetCrop(key){crops[key]={x:50,y:50,z:100};const box=document.querySel
 document.querySelectorAll('.crop-controls').forEach(box=>box.querySelectorAll('input[type="range"]').forEach(sl=>sl.addEventListener('input',()=>{let c=cropFor(box.dataset.crop);c[sl.dataset.axis]=Number(sl.value);render();})));
 document.querySelectorAll('input[type=file]').forEach(inp=>inp.addEventListener('change',()=>{let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{state[inp.dataset.img]=r.result;let t=document.getElementById('thumb-'+inp.dataset.img);t.innerHTML='';let im=new Image();im.src=r.result;t.appendChild(im);render();};r.readAsDataURL(f);}));
 function v(id){return document.getElementById(id)?.value?.trim()||""}
-function resetAll(){if(!confirm("ล้างข้อมูลทั้งหมดในหน้านี้หรือไม่?"))return;document.querySelectorAll('input[type="text"],textarea').forEach(x=>x.value="");document.querySelectorAll('input[type="file"]').forEach(x=>x.value="");Object.keys(state).forEach(k=>delete state[k]);document.querySelectorAll(".thumb").forEach(x=>{x.innerHTML=x.id==="thumb-profile"?"PROFILE":"IMAGE PREVIEW"});render();}
+function resetAll(){if(!confirm("ล้างข้อมูลทั้งหมดในหน้านี้หรือไม่?"))return;document.querySelectorAll('input[type="text"],textarea').forEach(x=>x.value="");document.querySelectorAll('input[type="file"]').forEach(x=>x.value="");Object.keys(state).forEach(k=>delete state[k]);
+ document.querySelectorAll(".thumb").forEach(x=>{x.innerHTML=x.id==="thumb-profile"?"PROFILE":"IMAGE PREVIEW"});render();}
 document.addEventListener("input",e=>{if(e.target.matches('input[type=text],textarea'))render()});
 function image(src){return new Promise(resolve=>{if(!src)return resolve(null);let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
 function wrappedLines(ctx,text,maxW){
@@ -159,9 +161,14 @@ async function paint(canvas){
   for(let col=0;col<3;col++){
    const i=row*3+col,n=i+1,tw=cardW*.57-24;
    if(n<=8){
-    const count=lineCount(ctx,v("name"+n)||"Character name",tw,"21px Georgia")+lineCount(ctx,"Creator: "+(v("creator"+n)||"—"),tw,"14px Georgia")+lineCount(ctx,v("note"+n)||"",tw,"14px Georgia");
-    maxH=Math.max(maxH,92+cardW*.30*5/3,count*22+150);
-   }else maxH=Math.max(maxH,360,lineCount(ctx,v("quote")||"Your favorite line",cardW*.55,"24px Georgia")*35+160);
+    const nameLines=lineCount(ctx,v("name"+n)||"Character name",tw,"21px Georgia");
+    const creatorLines=lineCount(ctx,"Creator: "+(v("creator"+n)||"—"),tw,"14px Georgia");
+    const noteLines=lineCount(ctx,v("note"+n)||"",tw,"21px Georgia");
+    maxH=Math.max(maxH,88+cardW*.31*5/3+24,(nameLines+creatorLines)*24+noteLines*27+155);
+   }else{
+    const qLines=lineCount(ctx,v("quote")||"Your favorite line",cardW*.55,"24px Georgia");
+    maxH=Math.max(maxH,360,qLines*35+160);
+   }
   }
   rowHeights.push(maxH);
  }
@@ -178,7 +185,7 @@ async function paint(canvas){
   ctx.fillStyle=(i%3===1)?"#eee7df":"#f5f2ea";ctx.fillRect(x,y,cardW,cardH);
   ctx.fillStyle=accent;ctx.fillRect(x,y,8,cardH);
   ctx.fillStyle=accent;ctx.font="italic 42px Georgia";ctx.fillText(String(n).padStart(2,"0"),x+22,y+49);
-  ctx.fillStyle=C.charcoal;ctx.font="12px Arial";ctx.fillText(entries[i][0],x+91,y+30);
+  ctx.fillStyle=C.charcoal;ctx.font="12px Arial";ctx.fillText(entries[i][0],x+91,y+30,cardW-112);
   ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(x+91,y+42);ctx.lineTo(x+cardW-18,y+42);ctx.stroke();
   ctx.fillStyle=C.charcoal;ctx.font="17px Arial";ctx.fillText(entries[i][1],x+91,y+67,cardW-112);
   if(n<=8){
@@ -187,7 +194,7 @@ async function paint(canvas){
    let tx=ix+iw+14,tw=cardW-(tx-x)-15,ty=iy+24;
    ctx.fillStyle=C.charcoal;ctx.font="21px Georgia";ty=wrap(ctx,v("name"+n)||"Character name",tx,ty,tw,25,99);
    ctx.fillStyle="#827b70";ctx.font="14px Georgia";ty=wrap(ctx,"Creator: "+(v("creator"+n)||"—"),tx,ty+12,tw,19,99);
-   ctx.fillStyle="#625d55";ctx.font="14px Georgia";wrap(ctx,v("note"+n)||"",tx,ty+14,tw,19,99);
+   ctx.fillStyle="#625d55";ctx.font="21px Georgia";wrap(ctx,v("note"+n)||"",tx,ty+14,tw,25,99);
   }else{
    let im=await image(state.entry9),ix=x+22,iy=y+88,iw=cardW*.31,ih=iw*5/3;
    if(im)drawCropped(ctx,im,ix,iy,iw,ih,"entry9");else{ctx.fillStyle="#e7e2d8";ctx.fillRect(ix,iy,iw,ih);}
