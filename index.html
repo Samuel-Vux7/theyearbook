@@ -186,7 +186,7 @@ async function paint(canvas){
  ctx.fillStyle=C.charcoal;ctx.font="17px Arial";ctx.fillText("A YEAR IN CHARACTERS",margin+4,211);
  ctx.fillStyle=C.wine;ctx.fillRect(margin+4,226,112,6);
  const prof=await image(state.profile);if(prof){drawCropped(ctx,prof,W-300,105,104,104,"profile");}
- ctx.fillStyle=C.forest;ctx.font="12px Arial";ctx.fillText("ARCHIVE OWNER",W-178,128);ctx.font="29px Georgia";ctx.fillText(v("userName")||"Your Name",W-178,165);ctx.font="13px Arial";ctx.fillStyle="#746d64";ctx.fillText("MY 2026 ARCHIVE",W-178,190);
+ ctx.fillStyle=C.forest;ctx.font="12px Arial";ctx.fillText("PERSONA",W-178,128);ctx.font="29px Georgia";ctx.fillText(v("userName")||"Your Name",W-178,165);ctx.font="13px Arial";ctx.fillStyle="#746d64";ctx.fillText("MY 2026 ARCHIVE",W-178,190);
  ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(margin,252);ctx.lineTo(W-margin,252);ctx.stroke();
  const cols=3,cardW=(W-2*margin-2*gap)/3,startY=270;
  const rowHeights=[];
