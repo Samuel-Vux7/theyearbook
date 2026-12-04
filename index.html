@@ -245,7 +245,7 @@ async function paint(canvas){
  finalLinesArr.forEach(line=>{ctx.fillText(line,W/2,textY);textY+=lineHeight;});
  ctx.textBaseline="alphabetic";ctx.textAlign="left";
  ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(margin, H-35);ctx.lineTo(W-margin,H-35);ctx.stroke();
- ctx.fillStyle="#827b70";ctx.font="12px Georgia";ctx.fillText("VOL. 2026 — YEAR IN REVIEW",margin,H-14);ctx.textAlign="center";ctx.fillText("THE YEARBOOK ATELIER",W/2,H-14);ctx.textAlign="right";ctx.fillText("01 / 01",W-margin,H-14);ctx.textAlign="left";
+ ctx.fillStyle="#827b70";ctx.font="12px Georgia";ctx.textAlign="center";ctx.fillText("THE YEARBOOK ATELIER",W/2,H-14)
 }
 let pending=false;async function render(){if(pending)return;pending=true;requestAnimationFrame(async()=>{await paint(document.getElementById("livePreview"));pending=false;});}
 async function downloadPoster(){
