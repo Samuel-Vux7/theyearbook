@@ -263,7 +263,7 @@ async function paint(canvas,scale=1){
    const infoTop=py+ph;
    // Category and archive date sit below the portrait, never over it.
    txt(String(n).padStart(2,"0")+" · "+entries[n-1][0],dX+18,infoTop+23,"bold 10px Arial",accent);
-   txt("2026.12.04  /  YEAR-END ARCHIVE",dX+18,infoTop+42,"9px Arial","#8a8378");
+   txt("2026.12  /  YEAR-END ARCHIVE",dX+18,infoTop+42,"9px Arial","#8a8378");
    line(dX+18,infoTop+54,dX+cardW-18,infoTop+54,"#bdb6aa",1,[3,4]);
    txt("CHARACTER",dX+18,infoTop+74,"bold 9px Arial","#9aaeb4");
    txt(v("name"+n)||"Character name",dX+18,infoTop+101,"23px Georgia",C.charcoal);
