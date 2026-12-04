@@ -20,6 +20,11 @@ button{border:1px solid var(--forest);background:var(--forest);color:var(--ivory
 .note{font:12px Arial,sans-serif;color:#70695f;line-height:1.5}
 .panel{background:#e9e5da;border:0;border-left:4px solid var(--forest);padding:18px 20px;margin-bottom:18px;box-shadow:5px 5px 0 rgba(23,37,31,.05)}
 .panel h2{font-size:19px;font-weight:normal;color:var(--forest);margin:0 0 12px}
+.theme-panel .note{margin:0 0 12px}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.color-option{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:9px 10px;background:var(--ivory);border:1px solid var(--line);font:10px Arial,sans-serif;letter-spacing:.4px}
+.color-option input[type=color]{width:42px;height:30px;padding:2px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.reset-colors{margin-top:12px}
 .profile-grid{display:grid;grid-template-columns:130px 1fr 1fr;gap:14px;align-items:end}
 label{display:block;font:11px Arial,sans-serif;letter-spacing:.7px;margin:10px 0 5px;color:#4d4942}
 .locked-value{background:var(--ivory);border:1px solid var(--line);padding:10px;color:#746d64;font:13px Arial,sans-serif;min-height:37px}input[type=text],textarea{width:100%;background:var(--ivory);border:1px solid var(--line);padding:10px;color:var(--charcoal);font:13px Arial,sans-serif;border-radius:0}
@@ -58,10 +63,21 @@ footer{text-align:center;padding:28px 10px 38px;color:#766f64;font:10px Arial,sa
     <div><label>YEARBOOK SUBTITLE</label><div class="locked-value">A Year in Review</div></div>
    </div>
   </section>
+  <section class="panel theme-panel">
+   <h2>TEMPLATE COLORS</h2>
+   <p class="note">เลือกสีของ Yearbook ได้ตามสไตล์ที่ชอบ สีจะอัปเดตทั้ง Live Preview และไฟล์ PNG</p>
+   <div class="theme-grid">
+    <label class="color-option"><span>BACKGROUND · สีพื้น</span><input type="color" value="#F0EDE3" data-theme-color="ivory"></label>
+    <label class="color-option"><span>PRIMARY · สีหลัก</span><input type="color" value="#17251F" data-theme-color="forest"></label>
+    <label class="color-option"><span>ACCENT · สีเน้น</span><input type="color" value="#683B3D" data-theme-color="wine"></label>
+    <label class="color-option"><span>TEXT · สีตัวอักษร</span><input type="color" value="#292725" data-theme-color="charcoal"></label>
+   </div>
+   <button type="button" class="secondary reset-colors" onclick="resetThemeColors()">RESET COLORS</button>
+  </section>
   <section class="panel"><h2>YEAR IN CHARACTERS</h2><div class="editor-grid" id="editors"></div></section>
  </aside>
  <section class="preview-side">
-  <div class="toolbar"><div class="note">YEAR-END REVIEW · LIVE PREVIEW · 1600 × 1200 PX</div><button onclick="downloadPoster()">EXPORT PNG</button></div>
+  <div class="toolbar"><div class="note">YEAR-END REVIEW · LIVE PREVIEW</div><button onclick="downloadPoster()">EXPORT PNG</button></div>
   <canvas id="livePreview" width="1600" height="1800"></canvas>
  </section>
 </div>
@@ -69,6 +85,30 @@ footer{text-align:center;padding:28px 10px 38px;color:#766f64;font:10px Arial,sa
 </main>
 <script>
 const C={ivory:"#F0EDE3",forest:"#17251F",charcoal:"#292725",wine:"#683B3D",line:"#c8c2b6",paper:"#e8e4da"};
+const DEFAULT_THEME={ivory:"#F0EDE3",forest:"#17251F",wine:"#683B3D",charcoal:"#292725"};
+function applyTheme(){
+ const rootStyle=document.documentElement.style;
+ rootStyle.setProperty("--ivory",C.ivory);
+ rootStyle.setProperty("--forest",C.forest);
+ rootStyle.setProperty("--wine",C.wine);
+ rootStyle.setProperty("--charcoal",C.charcoal);
+ render();
+}
+document.querySelectorAll("[data-theme-color]").forEach(input=>{
+ input.addEventListener("change",()=>{
+  const key=input.dataset.themeColor;
+  C[key]=input.value.toUpperCase();
+  applyTheme();
+ });
+});
+function resetThemeColors(){
+ Object.keys(DEFAULT_THEME).forEach(key=>{C[key]=DEFAULT_THEME[key];});
+ document.querySelectorAll("[data-theme-color]").forEach(input=>{
+  input.value=DEFAULT_THEME[input.dataset.themeColor];
+ });
+ applyTheme();
+}
+
 const entries=[
 ["CURRENT FAVORITES","ตัวละครที่ฉันเล่นในช่วงนี้"],
 ["THE LONGEST LOVE","ตัวละครที่ฉันชอบนานที่สุดในปีนี้"],
@@ -222,6 +262,22 @@ async function paint(canvas){
  ctx.fillStyle="#827b70";ctx.font="12px Georgia";ctx.fillText("VOL. 2026 — YEAR IN REVIEW",margin,H-14);ctx.textAlign="center";ctx.fillText("THE YEARBOOK ATELIER",W/2,H-14);ctx.textAlign="right";ctx.fillText("01 / 01",W-margin,H-14);ctx.textAlign="left";
 }
 let pending=false;async function render(){if(pending)return;pending=true;requestAnimationFrame(async()=>{await paint(document.getElementById("livePreview"));pending=false;});}
-async function downloadPoster(){let c=document.createElement("canvas");c.width=1600;c.height=1800;await paint(c);let a=document.createElement("a");a.download="the-yearbook-atelier-2026.png";a.href=c.toDataURL("image/png");a.click();}
+async function downloadPoster(){
+ const scale=3;
+ let base=document.createElement("canvas");
+ base.width=1600;base.height=1800;
+ await paint(base);
+ let output=document.createElement("canvas");
+ output.width=base.width*scale;
+ output.height=base.height*scale;
+ const outCtx=output.getContext("2d");
+ outCtx.imageSmoothingEnabled=true;
+ outCtx.imageSmoothingQuality="high";
+ outCtx.drawImage(base,0,0,output.width,output.height);
+ let a=document.createElement("a");
+ a.download="the-yearbook-atelier-2026-2x.png";
+ a.href=output.toDataURL("image/png");
+ a.click();
+}
 render();
 </script></body></html>
