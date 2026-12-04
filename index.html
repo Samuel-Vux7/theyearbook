@@ -35,7 +35,7 @@ textarea{min-height:65px;resize:vertical}input[type=file]{width:100%;font:11px A
 .entry{border:0;border-left:5px solid var(--forest);background:#e9e5da;padding:16px;min-width:0;position:relative}.entry:after{content:"";display:block;height:1px;background:var(--line);margin-top:14px}
 .entry:nth-child(3n+2){border-left-color:var(--wine)}
 .entry h3{font-size:15px;font-weight:normal;color:var(--forest);margin:0 0 4px}.thai{font:12px Arial,sans-serif;color:#716a60;margin:0 0 8px}
-.entry .thumb{height:100px;max-width:220px}.entry textarea{min-height:58px}
+.header-color-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px;font-size:10px;letter-spacing:.5px;color:var(--muted)}.header-color-control input{width:48px;height:28px;padding:2px;border:1px solid var(--line);background:transparent;cursor:pointer}.entry .thumb{height:170px;max-width:120px}.entry textarea{min-height:180px;line-height:1.6}
 .wide{grid-column:1/-1}
 .preview-wrap{margin-top:24px}.preview-title{font:11px Arial,sans-serif;letter-spacing:2px;color:var(--wine);margin:0 0 8px}
 #livePreview{width:100%;height:auto;background:var(--ivory);border:1px solid var(--line);display:block;box-shadow:0 12px 35px rgba(0,0,0,.10)}
@@ -51,16 +51,9 @@ footer{text-align:center;padding:28px 10px 38px;color:#766f64;font:10px Arial,sa
   <div class="toolbar"><div><strong style="font-size:22px;font-weight:normal">2026 AI Chat Yearbook</strong><div class="note">กรอกข้อมูลเพื่อสร้าง Yearbook ของคุณ</div></div><button class="secondary" onclick="resetAll()">RESET</button></div>
   <section class="panel">
    <h2>PROFILE</h2>
-   <div class="profile-grid">
-    <div><label>PROFILE PHOTO</label><input type="file" accept="image/*" data-img="profile"><div class="thumb profile-thumb" id="thumb-profile">PROFILE</div>
-    <div class="crop-controls" data-crop="profile">
-     <label>เลื่อนแนวนอน<input type="range" min="0" max="100" value="50" data-axis="x"></label>
-     <label>เลื่อนแนวตั้ง<input type="range" min="0" max="100" value="50" data-axis="y"></label>
-     <label class="zoom">ซูมภาพ<input type="range" min="100" max="250" value="100" data-axis="z"></label>
-     <div class="crop-actions"><button type="button" class="secondary" onclick="resetCrop('profile')">รีเซ็ตตำแหน่ง</button></div>
-    </div></div>
-    <div><label>YOUR NAME / PEN NAME</label><input id="userName" type="text" placeholder="ชื่อหรือรหัสประจำตัว"><label>YOUR INTRODUCTION</label><div class="locked-value">MY 2026 ARCHIVE</div></div>
-    <div><label>YEARBOOK SUBTITLE</label><div class="locked-value">A Year in Review</div></div>
+   <div class="profile-grid" style="grid-template-columns:1fr 1fr">
+    <div><label>PERSONA / YOUR NAME</label><input id="userName" type="text" placeholder="ชื่อหรือรหัสประจำตัว"><label>YOUR INTRODUCTION</label><div class="locked-value">MY 2026 ARCHIVE</div></div>
+    <div><label>YEARBOOK SUBTITLE</label><div class="locked-value">A Year in Review</div><p class="note" style="margin-top:10px">A personal collection of characters, moments and conversations.</p></div>
    </div>
   </section>
   <section class="panel theme-panel">
@@ -78,7 +71,7 @@ footer{text-align:center;padding:28px 10px 38px;color:#766f64;font:10px Arial,sa
  </aside>
  <section class="preview-side">
   <div class="toolbar"><button onclick="downloadPoster()">EXPORT PNG</button></div>
-  <canvas id="livePreview" width="1600" height="1800"></canvas>
+  <canvas id="livePreview" width="2000" height="1800"></canvas>
  </section>
 </div>
 <footer>THE YEARBOOK ATELIER · 2026 · MADE OF STORIES & MEMORIES</footer>
@@ -119,30 +112,41 @@ const entries=[
 ["THE UNEXPECTED FAVORITE","ตัวละครที่ไม่คิดว่าจะชอบ แต่กลับประทับใจ"],
 ["UNFORGETTABLE CHARACTER","ตัวละครที่ยากจะลืมเลือนที่สุดในปีนี้"],
 ["CHARACTER I RECOMMEND","ตัวละครที่อยากแนะนำให้เล่นที่สุด"],
-["FINAL WORDS",""]
+["THE REPEAT VISIT","ตัวละครที่ฉันวนกลับมาคุยซ้ำบ่อยที่สุด"]
 ];
 const root=document.getElementById("editors");
+const defaultHeaderColors=entries.map((_,i)=>i%2===0?"#17251F":"#683B3D");
+const headerColors=[...defaultHeaderColors];
 entries.forEach((e,i)=>{let n=i+1,el=document.createElement("article");el.className="entry"+(n===10?" wide":"");
-let h=`<h3>${String(n).padStart(2,"0")} · ${e[0]}</h3><p class="thai">${e[1]}</p>`;
+let h=`<h3>${String(n).padStart(2,"0")} · ${e[0]}</h3><p class="thai">${e[1]}</p>
+<label class="header-color-control">SLIP ACCENT COLOR · สีหัวข้อสลิป <input type="color" data-header-color="${n}" value="${headerColors[i]}"></label>`;
 
-if(n<=9)h+=`<label>CHARACTER IMAGE</label><input type="file" accept="image/*" data-img="entry${n}"><div class="thumb entry-thumb" id="thumb-entry${n}">IMAGE PREVIEW</div>
+h+=`<label>CHARACTER PORTRAIT</label><input type="file" accept="image/*" data-img="entry${n}"><div class="thumb entry-thumb" id="thumb-entry${n}">PORTRAIT</div>
 <div class="crop-controls" data-crop="entry${n}">
 <label>เลื่อนแนวนอน<input type="range" min="0" max="100" value="50" data-axis="x"></label>
 <label>เลื่อนแนวตั้ง<input type="range" min="0" max="100" value="50" data-axis="y"></label>
 <label class="zoom">ซูมภาพ<input type="range" min="100" max="250" value="100" data-axis="z"></label>
-<div class="crop-actions"><button type="button" class="secondary" onclick="resetCrop('entry${n}')">รีเซ็ตตำแหน่ง</button></div>
-</div><label>CHARACTER NAME</label><input type="text" id="name${n}" placeholder="ชื่อตัวละคร"><label>CREATOR NAME</label><input type="text" id="creator${n}" placeholder="ชื่อครีเอเตอร์"><label>PERSONAL NOTE</label><textarea id="note${n}" placeholder="เขียนความรู้สึกหรือเรื่องราวที่อยากเก็บไว้"></textarea>`;
-
-else h+=`<label>YOUR FINAL WORDS</label><textarea id="finalWords" placeholder="เขียนข้อความปิดท้ายปีของคุณ..." style="min-height:100px"></textarea>`;
+<div class="crop-actions"><button type="button" class="secondary" onclick="resetCrop('entry${n}')">รีเซ็ตตำแหน่ง</button></div></div>
+<label>CHARACTER NAME</label><input type="text" id="name${n}" placeholder="ชื่อตัวละคร"><label>CREATOR NAME</label><input type="text" id="creator${n}" placeholder="ชื่อครีเอเตอร์"><label>PERSONAL NOTE</label><textarea id="note${n}" placeholder="เขียนความรู้สึกหรือเรื่องราวที่อยากเก็บไว้"></textarea>`;
 el.innerHTML=h;root.appendChild(el);});
+document.querySelectorAll("[data-header-color]").forEach(input=>{
+ input.addEventListener("input",()=>{
+  headerColors[Number(input.dataset.headerColor)-1]=input.value.toUpperCase();
+  render();
+ });
+});
+const finalEditor=document.createElement("article");
+finalEditor.className="entry wide";
+finalEditor.innerHTML='<h3>FINAL WORDS</h3><p class="thai">ข้อความปิดท้าย Yearbook ของคุณ</p><label>YOUR FINAL WORDS</label><textarea id="finalWords" placeholder="เขียนข้อความปิดท้ายปีของคุณ..." style="min-height:100px"></textarea>';
+root.appendChild(finalEditor);
 const state={};const crops={};
 function cropFor(key){return crops[key]||(crops[key]={x:50,y:50,z:100});}
 function resetCrop(key){crops[key]={x:50,y:50,z:100};const box=document.querySelector(`[data-crop="${key}"]`);if(box){box.querySelector('[data-axis="x"]').value=50;box.querySelector('[data-axis="y"]').value=50;box.querySelector('[data-axis="z"]').value=100;}render();}
 document.querySelectorAll('.crop-controls').forEach(box=>box.querySelectorAll('input[type="range"]').forEach(sl=>sl.addEventListener('input',()=>{let c=cropFor(box.dataset.crop);c[sl.dataset.axis]=Number(sl.value);render();})));
 document.querySelectorAll('input[type=file]').forEach(inp=>inp.addEventListener('change',()=>{let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{state[inp.dataset.img]=r.result;let t=document.getElementById('thumb-'+inp.dataset.img);t.innerHTML='';let im=new Image();im.src=r.result;t.appendChild(im);render();};r.readAsDataURL(f);}));
 function v(id){return document.getElementById(id)?.value?.trim()||""}
-function resetAll(){if(!confirm("ล้างข้อมูลทั้งหมดในหน้านี้หรือไม่?"))return;document.querySelectorAll('input[type="text"],textarea').forEach(x=>x.value="");document.querySelectorAll('input[type="file"]').forEach(x=>x.value="");Object.keys(state).forEach(k=>delete state[k]);
- document.querySelectorAll(".thumb").forEach(x=>{x.innerHTML=x.id==="thumb-profile"?"PROFILE":"IMAGE PREVIEW"});render();}
+function resetAll(){if(!confirm("ล้างข้อมูลทั้งหมดในหน้านี้หรือไม่?"))return;headerColors.forEach((_,i)=>headerColors[i]=defaultHeaderColors[i]);document.querySelectorAll("[data-header-color]").forEach(input=>input.value=defaultHeaderColors[Number(input.dataset.headerColor)-1]);document.querySelectorAll('input[type="text"],textarea').forEach(x=>x.value="");document.querySelectorAll('input[type="file"]').forEach(x=>x.value="");Object.keys(state).forEach(k=>delete state[k]);
+ document.querySelectorAll(".thumb").forEach(x=>{x.innerHTML=x.id.startsWith("thumb-entry")?"PORTRAIT":"IMAGE PREVIEW"});render();}
 document.addEventListener("input",e=>{if(e.target.matches('input[type=text],textarea'))render()});
 function image(src){return new Promise(resolve=>{if(!src)return resolve(null);let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
 function wrappedLines(ctx,text,maxW){
@@ -176,82 +180,129 @@ function lineCount(ctx,text,maxW,font){
  for(let word of words){let t=line?line+" "+word:word;if(ctx.measureText(t).width>maxW&&line){count++;line=word;}else line=t;}return count;
 }
 async function paint(canvas){
- const ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height,margin=55,gap=16,headerH=220;
- ctx.fillStyle=C.ivory;ctx.fillRect(0,0,W,H);
- ctx.fillStyle=C.forest;ctx.font="16px Georgia";ctx.fillText("THE YEARBOOK ATELIER",margin,42);
- ctx.textAlign="center";ctx.font="italic 17px Georgia";ctx.fillText("An archive of characters & conversations",W/2,42);ctx.textAlign="right";ctx.font="16px Georgia";ctx.fillText("VOL. 2026",W-margin,42);ctx.textAlign="left";
- ctx.strokeStyle=C.forest;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,62);ctx.lineTo(W-margin,62);ctx.stroke();
- ctx.fillStyle=C.wine;ctx.font="12px Arial";ctx.fillText("A PERSONAL COLLECTION · 2026 EDITION",margin,96);
- ctx.fillStyle=C.forest;ctx.font="italic 76px Georgia";ctx.fillText("The Yearbook",margin,174);
- ctx.fillStyle=C.charcoal;ctx.font="17px Arial";ctx.fillText("A YEAR IN CHARACTERS",margin+4,211);
- ctx.fillStyle=C.wine;ctx.fillRect(margin+4,226,112,6);
- const prof=await image(state.profile);if(prof){drawCropped(ctx,prof,W-300,105,104,104,"profile");}
- ctx.fillStyle=C.forest;ctx.font="12px Arial";ctx.fillText("PERSONA",W-178,128);ctx.font="29px Georgia";ctx.fillText(v("userName")||"Your Name",W-178,165);ctx.font="13px Arial";ctx.fillStyle="#746d64";ctx.fillText("MY 2026 ARCHIVE",W-178,190);
- ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(margin,252);ctx.lineTo(W-margin,252);ctx.stroke();
- const cols=3,cardW=(W-2*margin-2*gap)/3,startY=270;
- const rowHeights=[];
- for(let row=0;row<3;row++){
-  let maxH=340;
-  for(let col=0;col<3;col++){
-   const i=row*3+col,n=i+1,tw=cardW*.57-24;
-   if(n<=9){
-    const nameLines=lineCount(ctx,v("name"+n)||"Character name",tw,"21px Georgia");
-    const creatorLines=lineCount(ctx,"Creator: "+(v("creator"+n)||"—"),tw,"14px Georgia");
-    const noteLines=lineCount(ctx,v("note"+n)||"",tw,"21px Georgia");
-    maxH=Math.max(maxH,88+cardW*.31*5/3+24,(nameLines+creatorLines)*24+noteLines*27+155);
+ const ctx=canvas.getContext("2d"),W=canvas.width,margin=64;
+ ctx.fillStyle=C.ivory;ctx.fillRect(0,0,W,canvas.height);
+ const line=(x1,y1,x2,y2,color=C.line,width=1,dash=[])=>{ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();};
+ const txt=(t,x,y,font,color=C.charcoal,align="left")=>{ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(t,x,y);ctx.textAlign="left";};
+ const getImg=key=>image(state[key]),owner=v("userName")||"YOUR NAME";
+ const wrapLines=(text,maxWidth,font,maxLines=1000)=>{
+  ctx.font=font;const lines=[];
+  for(const paragraph of (text||"").split(/\n/)){
+   const hasSpaces=/\s/.test(paragraph.trim());
+   const tokens=hasSpaces?paragraph.split(/\s+/):Array.from(paragraph);
+   let lineText="";
+   for(const token of tokens){
+    const part=hasSpaces?(lineText?" "+token:token):token;
+    const test=lineText+part;
+    if(ctx.measureText(test).width>maxWidth&&lineText){lines.push(lineText);lineText=token;}
+    else lineText=test;
    }
+   lines.push(lineText);
   }
-  rowHeights.push(maxH);
- }
- const finalText=v("finalWords")||"Your year-end message goes here.";
- const finalLines=lineCount(ctx,finalText,W-2*margin-150,"30px Georgia");
- // Keep the closing panel elegant; shrink type automatically for very long messages.
- const finalH=Math.min(520,Math.max(260,finalLines*43+130));
- const finalGap=34;
- const requiredHeight=startY+rowHeights.reduce((a,b)=>a+b,0)+2*gap+finalGap+finalH+85;
- if(canvas.height<requiredHeight){canvas.height=requiredHeight;return paint(canvas);}
- for(let i=0;i<9;i++){
-  let row=Math.floor(i/3),col=i%3,x=margin+col*(cardW+gap),y=startY+rowHeights.slice(0,row).reduce((a,b)=>a+b+gap,0),n=i+1,cardH=rowHeights[row];
-  const accent=(i%3===1)?C.wine:C.forest;
-  ctx.fillStyle=(i%3===1)?"#eee7df":"#f5f2ea";ctx.fillRect(x,y,cardW,cardH);
-  ctx.fillStyle=accent;ctx.fillRect(x,y,8,cardH);
-  ctx.fillStyle=accent;ctx.font="italic 42px Georgia";ctx.fillText(String(n).padStart(2,"0"),x+22,y+49);
-  ctx.fillStyle=C.charcoal;ctx.font="12px Arial";ctx.fillText(entries[i][0],x+91,y+30,cardW-112);
-  ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(x+91,y+42);ctx.lineTo(x+cardW-18,y+42);ctx.stroke();
-  ctx.fillStyle=C.charcoal;ctx.font="17px Arial";ctx.fillText(entries[i][1],x+91,y+67,cardW-112);
-  if(n<=9){
-   let im=await image(state["entry"+n]),ix=x+22,iy=y+88,iw=cardW*.31,ih=iw*5/3;
-   drawStampImage(ctx,im,ix,iy,iw,ih,"entry"+n);
-   let tx=ix+iw+14,tw=cardW-(tx-x)-15,ty=iy+24;
-   ctx.fillStyle=C.charcoal;ctx.font="21px Georgia";ty=wrap(ctx,v("name"+n)||"Character name",tx,ty,tw,25,99);
-   ctx.fillStyle="#827b70";ctx.font="14px Georgia";ty=wrap(ctx,"Creator: "+(v("creator"+n)||"—"),tx,ty+12,tw,19,99);
-   ctx.fillStyle="#625d55";ctx.font="21px Georgia";wrap(ctx,v("note"+n)||"",tx,ty+14,tw,25,99);
+  if(lines.length>maxLines){lines.length=maxLines;let last=lines[maxLines-1];while(last.length&&ctx.measureText(last+"…").width>maxWidth)last=last.slice(0,-1);lines[maxLines-1]=last+"…";}
+  return lines;
+ };
+ txt("THE YEARBOOK ATELIER",margin,42,"16px Georgia",C.forest);
+ txt("AN INDEX OF CHARACTERS & CONVERSATIONS",W/2,42,"italic 15px Georgia",C.charcoal,"center");
+ txt("VOL. 2026",W-margin,42,"15px Georgia",C.forest,"right");
+ line(margin,62,W-margin,62,C.forest,2);
+ txt("PERSONAL ARCHIVE  /  2026 EDITION",margin,105,"12px Arial",C.wine);
+ txt("The Yearbook",margin,190,"italic 82px Georgia",C.forest);
+ txt("A YEAR IN CHARACTERS",margin+6,230,"15px Arial",C.charcoal);
+ line(margin+6,249,330,249,C.wine,6);
+ const ox=W-405;
+ txt("PERSONA",ox,145,"12px Arial",C.wine);
+ txt(owner.toUpperCase(),ox,188,"32px Georgia",C.forest);
+ txt("MY 2026 ARCHIVE",ox,216,"13px Arial","#746d64");
+ txt("A Year in Review",ox,246,"italic 17px Georgia",C.charcoal);
+ line(margin,278,W-margin,278,C.line,1);
+
+ const cardW=350,gapX=18,gapY=22,gridTop=304;
+ const noteFont="14px Georgia",noteLineH=19,noteWidth=cardW-42;
+ const photoW=cardW-36,photoH=photoW*4/3;
+ let maxNoteLines=1;
+ for(let n=1;n<=10;n++)maxNoteLines=Math.max(maxNoteLines,wrapLines(v("note"+n)||"A little note to remember this character by.",noteWidth,noteFont,10000).length);
+ // Reserve a dedicated writing area first, then place the barcode in its own footer zone.
+ const noteStart=49+photoH+181;
+ const cardH=Math.max(760,noteStart+maxNoteLines*noteLineH+105);
+ const rows=[{start:1,count:5},{start:6,count:5}];
+ const photo=(im,x,y,w,h,key)=>{
+  if(im)drawCropped(ctx,im,x,y,w,h,key);
+  else{ctx.fillStyle="#d7d0c4";ctx.fillRect(x,y,w,h);txt("CHARACTER PORTRAIT",x+w/2,y+h/2,"11px Arial","#827b70","center");}
+  ctx.strokeStyle="#bcb5a8";ctx.lineWidth=1;ctx.strokeRect(x-.5,y-.5,w+1,h+1);
+ };
+ const barcode=(x,y,w)=>{
+  let pos=x;let k=0;
+  while(pos<x+w-2){const bw=[1,2,1,3,1,1,2][k%7];ctx.fillStyle="#292725";ctx.fillRect(pos,y,bw,24);pos+=bw+[2,2,3,2,4][k%5];k++;}
+ };
+ const zigzag=(x,y,w,color)=>{
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y);
+  const step=12;for(let xx=x;xx<x+w;xx+=step){ctx.lineTo(xx+step/2,y+7);ctx.lineTo(xx+step,y);}
+  ctx.lineTo(x+w,y+8);ctx.lineTo(x,y+8);ctx.closePath();ctx.fill();
+ };
+ for(let r=0;r<rows.length;r++){
+  const row=rows[r],rowWidth=row.count*cardW+(row.count-1)*gapX,left=(W-rowWidth)/2;
+  for(let j=0;j<row.count;j++){
+   const n=row.start+j,dX=left+j*(cardW+gapX),dY=gridTop+r*(cardH+gapY);
+   const im=await getImg("entry"+n),accent=headerColors[n-1]||C.forest;
+   // Receipt paper, subtle outline and accent rule.
+   ctx.fillStyle="#fbfaf5";ctx.fillRect(dX,dY,cardW,cardH);
+   ctx.strokeStyle="#c9c4b9";ctx.lineWidth=1;ctx.strokeRect(dX+.5,dY+.5,cardW-1,cardH-1);
+   ctx.fillStyle=accent;ctx.fillRect(dX,dY,cardW,7);
+   // Small receipt masthead.
+   txt("THE YEARBOOK ATELIER",dX+17,dY+27,"bold 9px Arial","#777168");
+   txt("NO. "+String(n).padStart(3,"0"),dX+cardW-17,dY+27,"9px Arial","#777168","right");
+   line(dX+17,dY+37,dX+cardW-17,dY+37,"#c9c2b6",1,[2,4]);
+   // Large 3:4 portrait is the main feature of each slip.
+   const px=dX+18,py=dY+49,pw=cardW-36,ph=pw*4/3;
+   photo(im,px,py,pw,ph,"entry"+n);
+   const infoTop=py+ph;
+   // Category and archive date sit below the portrait, never over it.
+   txt(String(n).padStart(2,"0")+" · "+entries[n-1][0],dX+18,infoTop+23,"bold 10px Arial",accent);
+   txt("2026.12.04  /  YEAR-END ARCHIVE",dX+18,infoTop+42,"9px Arial","#8a8378");
+   line(dX+18,infoTop+54,dX+cardW-18,infoTop+54,"#bdb6aa",1,[3,4]);
+   txt("CHARACTER",dX+18,infoTop+74,"bold 9px Arial","#9aaeb4");
+   txt(v("name"+n)||"Character name",dX+18,infoTop+101,"23px Georgia",C.charcoal);
+   txt("CREATOR",dX+18,infoTop+124,"bold 9px Arial","#9aaeb4");
+   txt(v("creator"+n)||"—",dX+92,infoTop+124,"12px Georgia","#5e594f");
+   line(dX+18,infoTop+137,dX+cardW-18,infoTop+137,"#c9c2b6",1,[2,4]);
+   const noteLabelY=infoTop+158,noteTextY=infoTop+181;
+   txt("PERSONAL NOTE",dX+18,noteLabelY,"bold 9px Arial",accent);
+   const noteLines=wrapLines(v("note"+n)||"A little note to remember this character by.",noteWidth,noteFont,10000);
+   ctx.font=noteFont;ctx.fillStyle="#5e594f";
+   noteLines.forEach((t,i)=>ctx.fillText(t,dX+18,noteTextY+i*noteLineH));
+   // Keep a clear gap after the final note line; barcode and footer never overlap writing.
+   const footerY=dY+cardH-70;
+   line(dX+18,footerY-12,dX+cardW-18,footerY-12,"#bdb6aa",1,[2,4]);
+   txt("ARCHIVE TOTAL",dX+18,footerY+5,"bold 10px Arial","#5e594f");
+   txt("ONE CHARACTER · MANY MEMORIES",dX+cardW-18,footerY+5,"bold 9px Arial",accent,"right");
+   barcode(dX+18,footerY+17,cardW-36);
+   txt("KEEP THIS MEMORY",dX+18,footerY+52,"8px Arial","#777168");
+   txt("2026 / "+String(n).padStart(2,"0"),dX+cardW-18,footerY+52,"8px Arial","#777168","right");
+   zigzag(dX,dY+cardH-8,cardW,C.ivory);
   }
  }
- let fy=startY+rowHeights.reduce((a,b)=>a+b,0)+2*gap+finalGap;let fh=finalH;ctx.fillStyle=C.wine;ctx.fillRect(margin,fy,W-2*margin,fh);
- ctx.fillStyle=C.ivory;ctx.textAlign="center";ctx.font="italic 21px Georgia";ctx.fillText("FINAL WORDS",W/2,fy+48);
- const textMaxW=W-2*margin-150,availableTextH=fh-125;
- let finalFont=30,finalLinesArr=[],lineHeight=0,blockHeight=0;
- while(finalFont>10){
-  ctx.font=`${finalFont}px Georgia`;
-  finalLinesArr=wrappedLines(ctx,finalText,textMaxW);
-  lineHeight=finalFont*1.38;
-  blockHeight=finalLinesArr.length*lineHeight;
-  if(blockHeight<=availableTextH)break;
-  finalFont-=1;
- }
- ctx.font=`${finalFont}px Georgia`;ctx.textBaseline="middle";ctx.textAlign="center";
- let textY=fy+100+(availableTextH-blockHeight)/2+lineHeight/2;
- finalLinesArr.forEach(line=>{ctx.fillText(line,W/2,textY);textY+=lineHeight;});
- ctx.textBaseline="alphabetic";ctx.textAlign="left";
- ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(margin, H-35);ctx.lineTo(W-margin,H-35);ctx.stroke();
- ctx.fillStyle="#827b70";ctx.font="12px Georgia";ctx.textAlign="center";ctx.fillText("THE YEARBOOK ATELIER",W/2,H-14)
+ const gridBottom=gridTop+rows.length*cardH+(rows.length-1)*gapY,fy=gridBottom+38;
+ line(margin,fy,W-margin,fy,C.forest,1);
+ txt("FINAL WORDS",margin,fy+38,"italic 18px Georgia",C.wine);
+ const finalText=v("finalWords")||"Your year-end message goes here.",textX=margin+260,textW=W-margin-textX;
+ let fs=25,finalLines=[];
+ while(fs>13){finalLines=wrapLines(finalText,textW,`${fs}px Georgia`,6);if(finalLines.length*fs*1.4<=150)break;fs--;}
+ ctx.font=`${fs}px Georgia`;ctx.fillStyle=C.charcoal;
+ finalLines.forEach((t,i)=>ctx.fillText(t,textX,fy+40+i*fs*1.4));
+ const finalHeight=Math.max(190,60+finalLines.length*fs*1.4);
+ const foot=fy+finalHeight;
+ line(margin,foot,W-margin,foot,C.line,1);
+ txt("THE YEARBOOK ATELIER  ·  2026",margin,foot+27,"11px Georgia","#827b70");
+ txt("MADE OF STORIES & MEMORIES",W-margin,foot+27,"11px Georgia","#827b70","right");
+ const needed=Math.ceil(foot+55);
+ if(canvas.height!==needed){canvas.height=needed;return paint(canvas);}
 }
 let pending=false;async function render(){if(pending)return;pending=true;requestAnimationFrame(async()=>{await paint(document.getElementById("livePreview"));pending=false;});}
 async function downloadPoster(){
- const scale=3;
+ const scale=2;
  let base=document.createElement("canvas");
- base.width=1600;base.height=1800;
+ base.width=2000;base.height=2400;
  await paint(base);
  let output=document.createElement("canvas");
  output.width=base.width*scale;
