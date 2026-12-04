@@ -18,11 +18,11 @@ main{max-width:1600px;margin:0 auto;padding:22px 24px}
 .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 button{border:1px solid var(--forest);background:var(--forest);color:var(--ivory);padding:11px 17px;cursor:pointer;font:12px Arial,sans-serif;letter-spacing:.5px}button.secondary{background:transparent;color:var(--forest)}button:hover{background:var(--wine);border-color:var(--wine);color:white}
 .note{font:12px Arial,sans-serif;color:#70695f;line-height:1.5}
-.panel{background:#e9e5da;border:0;border-left:4px solid var(--forest);padding:18px 20px;margin-bottom:18px;box-shadow:5px 5px 0 rgba(23,37,31,.05)}
-.panel h2{font-size:19px;font-weight:normal;color:var(--forest);margin:0 0 12px}
+.panel{background:#e9e5da;color:#292725;border:0;border-left:4px solid #17251F;padding:18px 20px;margin-bottom:18px;box-shadow:5px 5px 0 rgba(23,37,31,.05)}
+.panel h2{font-size:19px;font-weight:normal;color:#17251F;margin:0 0 12px}
 .theme-panel .note{margin:0 0 12px}
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.color-option{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:9px 10px;background:var(--ivory);border:1px solid var(--line);font:10px Arial,sans-serif;letter-spacing:.4px}
+.color-option{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:9px 10px;background:#F0EDE3;color:#292725;border:1px solid #c8c2b6;font:10px Arial,sans-serif;letter-spacing:.4px}
 .color-option input[type=color]{width:42px;height:30px;padding:2px;border:1px solid var(--line);background:transparent;cursor:pointer}
 .reset-colors{margin-top:12px}
 .profile-grid{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:end}
@@ -35,7 +35,7 @@ textarea{min-height:65px;resize:vertical}input[type=file]{width:100%;font:11px A
 .entry{border:0;border-left:5px solid var(--forest);background:#e9e5da;padding:16px;min-width:0;position:relative}.entry:after{content:"";display:block;height:1px;background:var(--line);margin-top:14px}
 .entry:nth-child(3n+2){border-left-color:var(--wine)}
 .entry h3{font-size:15px;font-weight:normal;color:var(--forest);margin:0 0 4px}.thai{font:12px Arial,sans-serif;color:#716a60;margin:0 0 8px}
-.header-color-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px;font-size:10px;letter-spacing:.5px;color:var(--muted)}.header-color-control input{width:48px;height:28px;padding:2px;border:1px solid var(--line);background:transparent;cursor:pointer}.entry .thumb{height:170px;max-width:120px}.entry textarea{min-height:180px;line-height:1.6}
+.header-color-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px;font-size:10px;letter-spacing:.5px;color:#292725}.header-color-control input{width:48px;height:28px;padding:2px;border:1px solid var(--line);background:transparent;cursor:pointer}.entry .thumb{height:170px;max-width:120px}.entry textarea{min-height:180px;line-height:1.6}
 .wide{grid-column:1/-1}
 .preview-wrap{margin-top:24px}.preview-title{font:11px Arial,sans-serif;letter-spacing:2px;color:var(--wine);margin:0 0 8px}
 #livePreview{width:100%;height:auto;background:var(--ivory);border:1px solid var(--line);display:block;box-shadow:0 12px 35px rgba(0,0,0,.10)}
@@ -137,9 +137,10 @@ document.querySelectorAll("[data-header-color]").forEach(input=>{
 });
 const finalEditor=document.createElement("article");
 finalEditor.className="entry wide";
-finalEditor.innerHTML='<h3>FINAL WORDS</h3><p class="thai">ข้อความปิดท้าย Yearbook ของคุณ</p><label>YOUR FINAL WORDS</label><textarea id="finalWords" placeholder="เขียนข้อความปิดท้ายปีของคุณ..." style="min-height:100px"></textarea>';
+finalEditor.innerHTML='<h3>FINAL WORDS</h3><p class="thai">ข้อความปิดท้าย Yearbook ของคุณ</p><label>FINAL WORDS TEXT COLOR · สีตัวอักษรข้อความปิดท้าย <input type="color" id="finalWordsColor" value="#292725" style="width:48px;height:28px;float:right;padding:2px;cursor:pointer"></label><label>YOUR FINAL WORDS</label><textarea id="finalWords" placeholder="เขียนข้อความปิดท้ายปีของคุณ..." style="min-height:100px"></textarea>';
 root.appendChild(finalEditor);
-const state={};const crops={};
+const state={};const crops={};let finalWordsColor="#292725";
+document.getElementById("finalWordsColor").addEventListener("input",e=>{finalWordsColor=e.target.value.toUpperCase();render();});
 function cropFor(key){return crops[key]||(crops[key]={x:50,y:50,z:100});}
 function resetCrop(key){crops[key]={x:50,y:50,z:100};const box=document.querySelector(`[data-crop="${key}"]`);if(box){box.querySelector('[data-axis="x"]').value=50;box.querySelector('[data-axis="y"]').value=50;box.querySelector('[data-axis="z"]').value=100;}render();}
 document.querySelectorAll('.crop-controls').forEach(box=>box.querySelectorAll('input[type="range"]').forEach(sl=>sl.addEventListener('input',()=>{let c=cropFor(box.dataset.crop);c[sl.dataset.axis]=Number(sl.value);render();})));
@@ -292,7 +293,7 @@ async function paint(canvas,scale=1){
  const finalText=v("finalWords")||"Your year-end message goes here.",textX=margin+260,textW=W-margin-textX;
  let fs=25,finalLines=[];
  while(fs>13){finalLines=wrapLines(finalText,textW,`${fs}px Georgia`,6);if(finalLines.length*fs*1.4<=150)break;fs--;}
- ctx.font=`${fs}px Georgia`;ctx.fillStyle=C.charcoal;
+ ctx.font=`${fs}px Georgia`;ctx.fillStyle=finalWordsColor;
  finalLines.forEach((t,i)=>ctx.fillText(t,textX,fy+40+i*fs*1.4));
  const finalHeight=Math.max(190,60+finalLines.length*fs*1.4);
  const foot=fy+finalHeight;
